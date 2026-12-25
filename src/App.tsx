@@ -4,17 +4,24 @@ import {
   Upload, Briefcase, FileText, CheckCircle,
   MapPin, Building2, X, Trash2, PlusCircle, UserCheck, ShieldCheck,
   Search, Bookmark, LogIn, LogOut, Zap, Shield, TrendingUp,
-  LayoutDashboard, PanelLeftClose, PanelLeftOpen, Menu, Sparkles
+  LayoutDashboard, PanelLeftClose, PanelLeftOpen, Menu, Sparkles,
+  GraduationCap, Calendar, Landmark, Laptop, BookOpen, Info
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 const LOCATION_FILTERS = ['All', 'Indore', 'Remote', 'Bengaluru', 'Pune'];
+const CATEGORY_FILTERS = ['All', 'IT Jobs', 'Govt Jobs', 'Bank Jobs', 'Internships'];
+const BATCH_FILTERS = ['All', '2024', '2025', '2026', '2027'];
+const DEGREE_FILTERS = ['All', 'B.Tech/BE', 'BCA/MCA', 'B.Sc/B.Com', 'Any Degree'];
 
 interface JobMatch {
   id: number;
   company: string;
   role: string;
   location: string;
+  category?: string;
+  batch?: string;
+  degree?: string;
   match_score?: number;
 }
 
@@ -31,26 +38,34 @@ interface AuthUser {
   role: 'candidate' | 'recruiter';
 }
 
-type CandidateSection = 'overview' | 'jobs' | 'analyzer' | 'saved';
+type CandidateSection = 'overview' | 'jobs' | 'analyzer' | 'saved' | 'interview' | 'about';
 type RecruiterSection = 'manage' | 'post';
 
 const DUMMY_JOBS: JobMatch[] = [
-  { id: 101, company: 'Infosys', role: 'Python Backend Developer', location: 'Indore', match_score: 92 },
-  { id: 102, company: 'GammaEdge Technologies', role: 'Python AI Fresher', location: 'Indore', match_score: 88 },
-  { id: 103, company: 'TCS Digital', role: 'FastAPI & PostgreSQL Engineer', location: 'Remote', match_score: 84 },
-  { id: 104, company: 'Impetus Technologies', role: 'Generative AI Intern', location: 'Indore', match_score: 81 },
-  { id: 105, company: 'Zoho', role: 'Full Stack Developer (React + Python)', location: 'Remote', match_score: 79 },
-  { id: 106, company: 'Yash Technologies', role: 'Junior Software Engineer', location: 'Indore', match_score: 76 },
-  { id: 107, company: 'Persistent Systems', role: 'AI/ML Engineer (Python)', location: 'Pune', match_score: 90 },
-  { id: 108, company: 'Accenture', role: 'Associate Software Engineer', location: 'Bengaluru', match_score: 86 },
-  { id: 109, company: 'Wipro', role: 'Python Automation Developer', location: 'Remote', match_score: 83 },
-  { id: 110, company: 'Tech Mahindra', role: 'Django / FastAPI Developer', location: 'Pune', match_score: 80 },
-  { id: 111, company: 'Cognizant', role: 'Data Analyst (SQL + Python)', location: 'Bengaluru', match_score: 78 },
-  { id: 112, company: 'Capgemini', role: 'React Frontend Developer', location: 'Remote', match_score: 85 },
-  { id: 113, company: 'Systematix Infotech', role: 'Python Web Developer', location: 'Indore', match_score: 89 },
-  { id: 114, company: 'Diaspark', role: 'Software Developer Trainee', location: 'Indore', match_score: 82 },
-  { id: 115, company: 'Razorpay', role: 'Backend Engineer (Python)', location: 'Bengaluru', match_score: 87 },
-  { id: 116, company: 'Swiggy', role: 'Applied AI Engineer', location: 'Remote', match_score: 84 },
+  { id: 101, company: 'Infosys', role: 'Python Backend Developer', location: 'Indore', category: 'IT Jobs', batch: '2025', degree: 'B.Tech/BE', match_score: 92 },
+  { id: 102, company: 'GammaEdge Technologies', role: 'Python AI Fresher', location: 'Indore', category: 'IT Jobs', batch: '2026', degree: 'B.Tech/BE', match_score: 88 },
+  { id: 103, company: 'TCS Digital', role: 'FastAPI & PostgreSQL Engineer', location: 'Remote', category: 'IT Jobs', batch: '2025', degree: 'BCA/MCA', match_score: 84 },
+  { id: 104, company: 'Impetus Technologies', role: 'Generative AI Intern', location: 'Indore', category: 'Internships', batch: '2027', degree: 'B.Tech/BE', match_score: 81 },
+  { id: 105, company: 'Zoho', role: 'Full Stack Developer (React + Python)', location: 'Remote', category: 'IT Jobs', batch: '2024', degree: 'Any Degree', match_score: 79 },
+  { id: 106, company: 'Yash Technologies', role: 'Junior Software Engineer', location: 'Indore', category: 'IT Jobs', batch: '2026', degree: 'B.Tech/BE', match_score: 76 },
+  { id: 107, company: 'Persistent Systems', role: 'AI/ML Engineer (Python)', location: 'Pune', category: 'IT Jobs', batch: '2025', degree: 'B.Tech/BE', match_score: 90 },
+  { id: 108, company: 'Accenture', role: 'Associate Software Engineer', location: 'Bengaluru', category: 'IT Jobs', batch: '2026', degree: 'BCA/MCA', match_score: 86 },
+  { id: 109, company: 'Wipro', role: 'Python Automation Intern', location: 'Remote', category: 'Internships', batch: '2027', degree: 'B.Tech/BE', match_score: 83 },
+  { id: 110, company: 'State Bank of India (SBI)', role: 'Probationary Officer (PO)', location: 'Indore', category: 'Bank Jobs', batch: '2025', degree: 'Any Degree', match_score: 80 },
+  { id: 111, company: 'IBPS', role: 'Specialist Officer (IT Officer)', location: 'Pune', category: 'Bank Jobs', batch: '2026', degree: 'B.Tech/BE', match_score: 85 },
+  { id: 112, company: 'HDFC Bank', role: 'Software & Data Analyst Trainee', location: 'Bengaluru', category: 'Bank Jobs', batch: '2026', degree: 'B.Sc/B.Com', match_score: 78 },
+  { id: 113, company: 'ISRO', role: 'Scientist/Engineer SC (Computer Science)', location: 'Bengaluru', category: 'Govt Jobs', batch: '2025', degree: 'B.Tech/BE', match_score: 89 },
+  { id: 114, company: 'DRDO', role: 'Junior Research Fellow (AI/ML)', location: 'Pune', category: 'Govt Jobs', batch: '2026', degree: 'B.Tech/BE', match_score: 87 },
+  { id: 115, company: 'MPPSC', role: 'Assistant Programmer (IT Dept)', location: 'Indore', category: 'Govt Jobs', batch: '2024', degree: 'BCA/MCA', match_score: 82 },
+  { id: 116, company: 'Razorpay', role: 'Backend Engineering Intern', location: 'Remote', category: 'Internships', batch: '2027', degree: 'B.Tech/BE', match_score: 84 },
+];
+
+const INTERVIEW_TOPICS = [
+  { title: 'Python & OOP', items: ['Decorators, Generators & GIL', 'List vs Tuple vs Set complexity', 'Four pillars of OOP with code examples'] },
+  { title: 'FastAPI & Backend', items: ['Async vs Sync endpoints in FastAPI', 'JWT authentication & password hashing', 'SQLAlchemy ORM queries & migrations'] },
+  { title: 'DSA & Problem Solving', items: ['Arrays, HashMaps & Two Pointers', 'Trees, Graphs & BFS/DFS basics', 'Time & Space complexity analysis'] },
+  { title: 'SQL & DBMS', items: ['JOINs (INNER, LEFT, RIGHT, FULL)', 'Indexing & Query Optimization', 'Normalization (1NF, 2NF, 3NF)'] },
+  { title: 'HR & Behavioral', items: ['Tell me about yourself (2-min pitch)', 'Project architecture & challenges', 'Why should we hire you?'] },
 ];
 
 function BrandLogo({ size = 36 }: { size?: number }) {
@@ -128,6 +143,10 @@ export default function App() {
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState('All');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [batchFilter, setBatchFilter] = useState('All');
+  const [degreeFilter, setDegreeFilter] = useState('All');
+
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [coverLetter, setCoverLetter] = useState<{ role: string; text: string } | null>(null);
@@ -270,9 +289,14 @@ export default function App() {
     setCoverLetter({ role: `${job.role} @ ${job.company}`, text: res.data.cover_letter });
   };
 
-  const selectCandidate = (section: CandidateSection) => {
+  const selectCandidate = (section: CandidateSection, presetCategory?: string) => {
     if (section === 'analyzer' && !requireAuth('Please sign in or create an account to access the AI Resume Analyzer.')) {
       return;
+    }
+    if (presetCategory) {
+      setCategoryFilter(presetCategory);
+    } else if (section === 'jobs') {
+      setCategoryFilter('All');
     }
     setCandidateSection(section);
     setMobileMenuOpen(false);
@@ -301,7 +325,19 @@ export default function App() {
       locationFilter === 'All' ||
       job.location.toLowerCase().includes(locationFilter.toLowerCase());
 
-    return matchesSearch && matchesLocation;
+    const matchesCategory =
+      categoryFilter === 'All' ||
+      (job.category || 'IT Jobs') === categoryFilter;
+
+    const matchesBatch =
+      batchFilter === 'All' ||
+      job.batch === batchFilter;
+
+    const matchesDegree =
+      degreeFilter === 'All' ||
+      job.degree === degreeFilter;
+
+    return matchesSearch && matchesLocation && matchesCategory && matchesBatch && matchesDegree;
   });
 
   const renderNavButton = (
@@ -319,14 +355,14 @@ export default function App() {
         alignItems: 'center',
         justifyContent: showLabels ? 'space-between' : 'center',
         gap: '10px',
-        padding: '10px 12px',
+        padding: '9px 12px',
         borderRadius: '10px',
         border: 'none',
         cursor: 'pointer',
         background: active ? 'rgba(14, 165, 233, 0.2)' : 'transparent',
         color: active ? '#38bdf8' : '#cbd5e1',
         fontWeight: active ? 700 : 500,
-        fontSize: '14px',
+        fontSize: '13.5px',
         transition: 'all 0.18s ease',
       }}
       title={!showLabels ? label : undefined}
@@ -356,10 +392,26 @@ export default function App() {
       <div
         key={job.id}
         className="saas-card job-card animate-fade-up"
-        style={{ animationDelay: `${idx * 30}ms` }}
+        style={{ animationDelay: `${idx * 25}ms` }}
       >
         <div>
-          <div style={{ color: '#f59e0b', fontSize: '13px', marginBottom: '4px' }}>★★★★★</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            {job.category && (
+              <span style={{ background: '#f1f5f9', color: '#0b192c', padding: '2px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 700 }}>
+                {job.category}
+              </span>
+            )}
+            {job.batch && (
+              <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }}>
+                Batch {job.batch}
+              </span>
+            )}
+            {job.degree && (
+              <span style={{ background: '#f0fdf4', color: '#15803d', padding: '2px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }}>
+                {job.degree}
+              </span>
+            )}
+          </div>
           <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 700, color: '#0b192c' }}>{job.role}</h3>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '13px', color: '#475569' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><Building2 size={14} color="#0284c7" /> {job.company}</span>
@@ -409,6 +461,8 @@ export default function App() {
     );
   };
 
+  const countByCategory = (cat: string) => jobs.filter((j) => j.category === cat).length;
+
   return (
     <div className="app-shell">
       {/* MOBILE OVERLAY */}
@@ -424,7 +478,7 @@ export default function App() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: showLabels ? 'space-between' : 'center',
-          padding: '0 4px 14px',
+          padding: '0 4px 12px',
           borderBottom: '1px solid rgba(255,255,255,0.08)',
         }}>
           {showLabels && (
@@ -443,14 +497,7 @@ export default function App() {
           <button
             className="desktop-collapse-btn"
             onClick={() => setSidebarOpen((prev) => !prev)}
-            style={{
-              background: '#162a45',
-              color: '#cbd5e1',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '6px',
-              cursor: 'pointer',
-            }}
+            style={{ background: '#162a45', color: '#cbd5e1', border: 'none', borderRadius: '8px', padding: '6px', cursor: 'pointer' }}
             title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
           >
             {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
@@ -466,7 +513,7 @@ export default function App() {
           )}
         </div>
 
-        {/* Account / Sign In right at the top (no scrolling needed) */}
+        {/* Account / Sign In right at the top */}
         <div className="sidebar-auth-box">
           {user ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -504,30 +551,48 @@ export default function App() {
         </div>
 
         {/* Navigation Links */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {!isRecruiter ? (
             <>
-              {renderNavButton(candidateSection === 'overview', () => selectCandidate('overview'), <LayoutDashboard size={18} />, 'Dashboard')}
-              {renderNavButton(candidateSection === 'jobs', () => selectCandidate('jobs'), <Briefcase size={18} />, 'Find Jobs', jobs.length)}
-              {renderNavButton(candidateSection === 'analyzer', () => selectCandidate('analyzer'), <Upload size={18} />, 'Resume Analyzer')}
-              {renderNavButton(candidateSection === 'saved', () => selectCandidate('saved'), <Bookmark size={18} />, 'Saved Jobs', savedCount)}
+              {renderNavButton(candidateSection === 'overview', () => selectCandidate('overview'), <LayoutDashboard size={17} />, 'Dashboard')}
+              {renderNavButton(candidateSection === 'jobs' && categoryFilter === 'All', () => selectCandidate('jobs', 'All'), <Briefcase size={17} />, 'All Jobs', jobs.length)}
+              {renderNavButton(candidateSection === 'analyzer', () => selectCandidate('analyzer'), <Upload size={17} />, 'Resume Analyzer')}
+              {renderNavButton(candidateSection === 'saved', () => selectCandidate('saved'), <Bookmark size={17} />, 'Saved Jobs', savedCount)}
+
+              {showLabels && (
+                <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', color: '#64748b', padding: '10px 12px 4px', textTransform: 'uppercase' }}>
+                  Job Categories
+                </div>
+              )}
+              {renderNavButton(candidateSection === 'jobs' && categoryFilter === 'IT Jobs', () => selectCandidate('jobs', 'IT Jobs'), <Laptop size={17} />, 'IT Jobs', countByCategory('IT Jobs'))}
+              {renderNavButton(candidateSection === 'jobs' && categoryFilter === 'Govt Jobs', () => selectCandidate('jobs', 'Govt Jobs'), <Landmark size={17} />, 'Govt Jobs', countByCategory('Govt Jobs'))}
+              {renderNavButton(candidateSection === 'jobs' && categoryFilter === 'Bank Jobs', () => selectCandidate('jobs', 'Bank Jobs'), <Building2 size={17} />, 'Bank Jobs', countByCategory('Bank Jobs'))}
+              {renderNavButton(candidateSection === 'jobs' && categoryFilter === 'Internships', () => selectCandidate('jobs', 'Internships'), <GraduationCap size={17} />, 'Internships', countByCategory('Internships'))}
+
+              {showLabels && (
+                <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', color: '#64748b', padding: '10px 12px 4px', textTransform: 'uppercase' }}>
+                  Resources
+                </div>
+              )}
+              {renderNavButton(candidateSection === 'interview', () => selectCandidate('interview'), <BookOpen size={17} />, 'Interview Prep')}
+              {renderNavButton(candidateSection === 'about', () => selectCandidate('about'), <Info size={17} />, 'About GeeksLatest')}
             </>
           ) : (
             <>
-              {renderNavButton(recruiterSection === 'manage', () => selectRecruiter('manage'), <Briefcase size={18} />, 'Manage Jobs', jobs.length)}
-              {renderNavButton(recruiterSection === 'post', () => selectRecruiter('post'), <PlusCircle size={18} />, 'Post a Job')}
+              {renderNavButton(recruiterSection === 'manage', () => selectRecruiter('manage'), <Briefcase size={17} />, 'Manage Jobs', jobs.length)}
+              {renderNavButton(recruiterSection === 'post', () => selectRecruiter('post'), <PlusCircle size={17} />, 'Post a Job')}
             </>
           )}
         </div>
 
-        {/* Bottom Sidebar Info Card (fills empty space cleanly) */}
+        {/* Bottom Sidebar Info Card */}
         {showLabels && (
           <div className="sidebar-tip-box">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 700, marginBottom: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 700, marginBottom: '4px' }}>
               <Sparkles size={14} /> Career Tip
             </div>
             <div>
-              Upload your PDF resume in <strong>Resume Analyzer</strong> to unlock instant ATS scoring and ranked job matches.
+              Filter by <strong>Batch</strong> or <strong>Degree</strong> in Find Jobs to discover roles tailored to you.
             </div>
           </div>
         )}
@@ -548,8 +613,10 @@ export default function App() {
               {isRecruiter
                 ? recruiterSection === 'manage' ? 'Manage Posted Jobs' : 'Post a New Job'
                 : candidateSection === 'overview' ? 'Dashboard Overview'
-                : candidateSection === 'jobs' ? 'Find Jobs'
+                : candidateSection === 'jobs' ? (categoryFilter === 'All' ? 'Find Jobs' : categoryFilter)
                 : candidateSection === 'analyzer' ? 'AI Resume Analyzer'
+                : candidateSection === 'interview' ? 'Interview Preparation'
+                : candidateSection === 'about' ? 'About GeeksLatest'
                 : 'Saved Jobs'}
             </div>
           </div>
@@ -586,7 +653,7 @@ export default function App() {
                     {user ? `Welcome back, ${user.name}` : 'Smart Career Matching Powered by AI'}
                   </h1>
                   <p style={{ margin: 0, fontSize: '14px', color: '#e0f2fe' }}>
-                    Upload your resume PDF to get an instant ATS score, extract skills, and rank job matches.
+                    Explore IT Jobs, Govt Jobs, Bank Jobs & Internships filtered by Batch and Degree.
                   </p>
                 </div>
                 <button
@@ -602,7 +669,7 @@ export default function App() {
               </div>
 
               <div className="kpi-grid">
-                <div className="saas-card kpi-card" onClick={() => selectCandidate('jobs')}>
+                <div className="saas-card kpi-card" onClick={() => selectCandidate('jobs', 'All')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>OPEN ROLES</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: '#0b192c', marginTop: '6px' }}>{jobs.length}</div>
                 </div>
@@ -622,7 +689,7 @@ export default function App() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <h2 style={{ margin: 0, fontSize: '18px' }}>Top Job Matches</h2>
                   <button
-                    onClick={() => selectCandidate('jobs')}
+                    onClick={() => selectCandidate('jobs', 'All')}
                     className="btn-subtle"
                     style={{ padding: '6px 12px', fontSize: '12px' }}
                   >
@@ -644,32 +711,58 @@ export default function App() {
                   <Search size={18} color="#64748b" style={{ position: 'absolute', left: '12px' }} />
                   <input
                     type="text"
-                    placeholder="Search by job role or company (e.g. Python, Infosys)..."
+                    placeholder="Search by job role or company (e.g. Python, SBI, ISRO)..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     style={{ width: '100%', padding: '10px 12px 10px 38px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
                   />
                 </div>
+
+                {/* Category Filter Pills */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '13px', color: '#64748b', marginRight: '4px', fontWeight: 500 }}>Location:</span>
-                  {LOCATION_FILTERS.map((loc) => {
-                    const active = locationFilter === loc;
+                  <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 700, minWidth: '68px' }}>Category:</span>
+                  {CATEGORY_FILTERS.map((cat) => {
+                    const active = categoryFilter === cat;
                     return (
                       <button
-                        key={loc}
-                        onClick={() => setLocationFilter(loc)}
+                        key={cat}
+                        onClick={() => setCategoryFilter(cat)}
                         style={{
-                          padding: '6px 14px', borderRadius: '999px',
+                          padding: '5px 12px', borderRadius: '999px',
                           border: active ? '1px solid #0284c7' : '1px solid #cbd5e1',
                           background: active ? '#0284c7' : '#f8fafc',
                           color: active ? '#fff' : '#0b192c',
-                          fontSize: '13px', fontWeight: 600, cursor: 'pointer',
+                          fontSize: '12.5px', fontWeight: 600, cursor: 'pointer',
                         }}
                       >
-                        {loc}
+                        {cat}
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Batch, Degree & Location Dropdowns */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><Calendar size={13} color="#0284c7" /> Jobs By Batch</span>
+                    <select value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)} style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}>
+                      {BATCH_FILTERS.map((b) => <option key={b} value={b}>{b === 'All' ? 'All Batches' : `${b} Batch`}</option>)}
+                    </select>
+                  </label>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><GraduationCap size={13} color="#0284c7" /> Jobs By Degree</span>
+                    <select value={degreeFilter} onChange={(e) => setDegreeFilter(e.target.value)} style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}>
+                      {DEGREE_FILTERS.map((d) => <option key={d} value={d}>{d === 'All' ? 'All Degrees' : d}</option>)}
+                    </select>
+                  </label>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><MapPin size={13} color="#0284c7" /> Location</span>
+                    <select value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px' }}>
+                      {LOCATION_FILTERS.map((l) => <option key={l} value={l}>{l === 'All' ? 'All Locations' : l}</option>)}
+                    </select>
+                  </label>
                 </div>
               </div>
 
@@ -679,10 +772,59 @@ export default function App() {
                   <div className="saas-card" style={{ padding: '28px', color: '#64748b', textAlign: 'center' }}>
                     {candidateSection === 'saved'
                       ? 'No saved jobs yet. Click the bookmark icon on any job card to save it here.'
-                      : 'No jobs match your search or location filter.'}
+                      : 'No jobs match your selected filters. Try resetting Category, Batch, or Degree to All.'}
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* CANDIDATE: INTERVIEW PREP */}
+          {!isRecruiter && candidateSection === 'interview' && (
+            <div className="animate-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="saas-card" style={{ padding: '22px' }}>
+                <h2 style={{ margin: '0 0 6px', fontSize: '20px', color: '#0b192c', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <BookOpen size={20} color="#0284c7" /> Technical & HR Interview Prep
+                </h2>
+                <p style={{ margin: 0, fontSize: '13.5px', color: '#64748b' }}>
+                  Quick revision checklists for Python, FastAPI, SQL, DSA, and behavioral interviews.
+                </p>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                {INTERVIEW_TOPICS.map((topic) => (
+                  <div key={topic.title} className="saas-card" style={{ padding: '20px' }}>
+                    <h3 style={{ margin: '0 0 12px', fontSize: '16px', color: '#0b192c' }}>{topic.title}</h3>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {topic.items.map((item) => (
+                        <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: '#334155' }}>
+                          <CheckCircle size={15} color="#0284c7" style={{ flexShrink: 0, marginTop: '2px' }} /> {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* CANDIDATE: ABOUT GEEKSLATEST */}
+          {!isRecruiter && candidateSection === 'about' && (
+            <div className="animate-fade-up saas-card" style={{ padding: '28px', maxWidth: '760px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                <BrandLogo size={46} />
+                <div>
+                  <h2 style={{ margin: 0, fontSize: '22px', color: '#0b192c' }}>About GeeksLatest</h2>
+                  <div style={{ fontSize: '12px', color: '#0284c7', fontWeight: 700, letterSpacing: '0.06em' }}>
+                    STAY UPDATED. GET HIRED.
+                  </div>
+                </div>
+              </div>
+              <p style={{ fontSize: '14.5px', color: '#334155', lineHeight: 1.65 }}>
+                GeeksLatest is an AI-powered job portal designed for freshers, graduates, and experienced professionals. Browse verified opportunities across <strong>IT Jobs</strong>, <strong>Govt Jobs</strong>, <strong>Bank Jobs</strong>, and <strong>Internships</strong>—filtered effortlessly by your <strong>Batch</strong>, <strong>Degree</strong>, and <strong>Location</strong>.
+              </p>
+              <p style={{ fontSize: '14.5px', color: '#334155', lineHeight: 1.65, marginBottom: 0 }}>
+                Sign in to unlock the <strong>AI Resume Analyzer</strong> for instant ATS scoring, personalized role match percentages, and one-click AI cover letters tailored to every listing.
+              </p>
             </div>
           )}
 
