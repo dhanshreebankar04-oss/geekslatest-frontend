@@ -4,11 +4,11 @@ import {
   Upload, Briefcase, FileText, CheckCircle,
   MapPin, Building2, X, Trash2, PlusCircle, UserCheck, ShieldCheck,
   Search, Bookmark, LogIn, LogOut, Zap, Shield, TrendingUp,
-  LayoutDashboard, PanelLeftClose, PanelLeftOpen, Menu
+  LayoutDashboard, PanelLeftClose, PanelLeftOpen, Menu, Sparkles
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
-const LOCATION_FILTERS = ['All', 'Indore', 'Remote'];
+const LOCATION_FILTERS = ['All', 'Indore', 'Remote', 'Bengaluru', 'Pune'];
 
 interface JobMatch {
   id: number;
@@ -41,7 +41,61 @@ const DUMMY_JOBS: JobMatch[] = [
   { id: 104, company: 'Impetus Technologies', role: 'Generative AI Intern', location: 'Indore', match_score: 81 },
   { id: 105, company: 'Zoho', role: 'Full Stack Developer (React + Python)', location: 'Remote', match_score: 79 },
   { id: 106, company: 'Yash Technologies', role: 'Junior Software Engineer', location: 'Indore', match_score: 76 },
+  { id: 107, company: 'Persistent Systems', role: 'AI/ML Engineer (Python)', location: 'Pune', match_score: 90 },
+  { id: 108, company: 'Accenture', role: 'Associate Software Engineer', location: 'Bengaluru', match_score: 86 },
+  { id: 109, company: 'Wipro', role: 'Python Automation Developer', location: 'Remote', match_score: 83 },
+  { id: 110, company: 'Tech Mahindra', role: 'Django / FastAPI Developer', location: 'Pune', match_score: 80 },
+  { id: 111, company: 'Cognizant', role: 'Data Analyst (SQL + Python)', location: 'Bengaluru', match_score: 78 },
+  { id: 112, company: 'Capgemini', role: 'React Frontend Developer', location: 'Remote', match_score: 85 },
+  { id: 113, company: 'Systematix Infotech', role: 'Python Web Developer', location: 'Indore', match_score: 89 },
+  { id: 114, company: 'Diaspark', role: 'Software Developer Trainee', location: 'Indore', match_score: 82 },
+  { id: 115, company: 'Razorpay', role: 'Backend Engineer (Python)', location: 'Bengaluru', match_score: 87 },
+  { id: 116, company: 'Swiggy', role: 'Applied AI Engineer', location: 'Remote', match_score: 84 },
 ];
+
+function BrandLogo({ size = 36 }: { size?: number }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (imgFailed) {
+    return (
+      <div
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          borderRadius: '999px',
+          background: 'linear-gradient(135deg, #0ea5e9, #0369a1)',
+          border: '2px solid #7dd3fc',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#ffffff',
+          fontWeight: 800,
+          fontSize: `${Math.round(size * 0.36)}px`,
+          flexShrink: 0,
+        }}
+      >
+        GL
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src="/logo.png"
+      alt="GeeksLatest"
+      onError={() => setImgFailed(true)}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        borderRadius: '999px',
+        objectFit: 'cover',
+        background: '#eef2f6',
+        border: '2px solid #0ea5e9',
+        flexShrink: 0,
+      }}
+    />
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => {
@@ -111,6 +165,14 @@ export default function App() {
       return false;
     }
     return true;
+  };
+
+  const openSignIn = () => {
+    setAuthNotice('');
+    setAuthError('');
+    setAuthMode('login');
+    setAuthModalOpen(true);
+    setMobileMenuOpen(false);
   };
 
   const handleAuthSubmit = async (e: FormEvent) => {
@@ -294,7 +356,7 @@ export default function App() {
       <div
         key={job.id}
         className="saas-card job-card animate-fade-up"
-        style={{ animationDelay: `${idx * 40}ms` }}
+        style={{ animationDelay: `${idx * 30}ms` }}
       >
         <div>
           <div style={{ color: '#f59e0b', fontSize: '13px', marginBottom: '4px' }}>★★★★★</div>
@@ -357,80 +419,59 @@ export default function App() {
 
       {/* RESPONSIVE SIDEBAR */}
       <aside className={`sidebar ${sidebarOpen ? '' : 'collapsed'} ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-        <div>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: showLabels ? 'space-between' : 'center',
-            padding: '0 4px 18px',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
-            marginBottom: '18px',
-          }}>
-            {showLabels && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <img
-                  src="/logo.png"
-                  alt="GeeksLatest"
-                  style={{ width: '36px', height: '36px', borderRadius: '999px', objectFit: 'cover', background: '#eef2f6', border: '2px solid #0ea5e9' }}
-                />
-                <div style={{ lineHeight: 1.1 }}>
-                  <div style={{ fontSize: '17px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-                    Geeks<span style={{ color: '#38bdf8' }}>Latest</span>
-                  </div>
-                  <div style={{ fontSize: '9px', letterSpacing: '0.08em', color: '#94a3b8', fontWeight: 700, marginTop: '2px' }}>
-                    STAY UPDATED. GET HIRED.
-                  </div>
+        {/* Brand Header */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: showLabels ? 'space-between' : 'center',
+          padding: '0 4px 14px',
+          borderBottom: '1px solid rgba(255,255,255,0.08)',
+        }}>
+          {showLabels && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <BrandLogo size={36} />
+              <div style={{ lineHeight: 1.1 }}>
+                <div style={{ fontSize: '17px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  Geeks<span style={{ color: '#38bdf8' }}>Latest</span>
+                </div>
+                <div style={{ fontSize: '9px', letterSpacing: '0.08em', color: '#94a3b8', fontWeight: 700, marginTop: '2px' }}>
+                  STAY UPDATED. GET HIRED.
                 </div>
               </div>
-            )}
+            </div>
+          )}
+          <button
+            className="desktop-collapse-btn"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            style={{
+              background: '#162a45',
+              color: '#cbd5e1',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '6px',
+              cursor: 'pointer',
+            }}
+            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+          >
+            {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+          </button>
+          {mobileMenuOpen && (
             <button
-              className="desktop-collapse-btn"
-              onClick={() => setSidebarOpen((prev) => !prev)}
-              style={{
-                background: '#162a45',
-                color: '#cbd5e1',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '6px',
-                cursor: 'pointer',
-              }}
-              title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ background: '#162a45', color: '#cbd5e1', border: 'none', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex' }}
+              aria-label="Close menu"
             >
-              {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+              <X size={16} />
             </button>
-            {mobileMenuOpen && (
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ background: '#162a45', color: '#cbd5e1', border: 'none', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex' }}
-                aria-label="Close menu"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {!isRecruiter ? (
-              <>
-                {renderNavButton(candidateSection === 'overview', () => selectCandidate('overview'), <LayoutDashboard size={18} />, 'Dashboard')}
-                {renderNavButton(candidateSection === 'jobs', () => selectCandidate('jobs'), <Briefcase size={18} />, 'Find Jobs', jobs.length)}
-                {renderNavButton(candidateSection === 'analyzer', () => selectCandidate('analyzer'), <Upload size={18} />, 'Resume Analyzer')}
-                {renderNavButton(candidateSection === 'saved', () => selectCandidate('saved'), <Bookmark size={18} />, 'Saved Jobs', savedCount)}
-              </>
-            ) : (
-              <>
-                {renderNavButton(recruiterSection === 'manage', () => selectRecruiter('manage'), <Briefcase size={18} />, 'Manage Jobs', jobs.length)}
-                {renderNavButton(recruiterSection === 'post', () => selectRecruiter('post'), <PlusCircle size={18} />, 'Post a Job')}
-              </>
-            )}
-          </div>
+          )}
         </div>
 
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {/* Account / Sign In right at the top (no scrolling needed) */}
+        <div className="sidebar-auth-box">
           {user ? (
-            <>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {showLabels && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', background: '#162a45', borderRadius: '10px', fontSize: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
                   {user.role === 'recruiter' ? <ShieldCheck size={16} color="#38bdf8" /> : <UserCheck size={16} color="#7dd3fc" />}
                   <div style={{ overflow: 'hidden' }}>
                     <div style={{ fontWeight: 700, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{user.name}</div>
@@ -442,25 +483,54 @@ export default function App() {
                 onClick={handleLogout}
                 style={{
                   width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                  background: '#1e3a5f', color: '#fff', border: 'none', padding: '9px', borderRadius: '9px',
+                  background: '#1e3a5f', color: '#fff', border: 'none', padding: '8px', borderRadius: '8px',
                   cursor: 'pointer', fontSize: '13px', fontWeight: 600,
                 }}
                 title="Logout"
               >
-                <LogOut size={15} /> {showLabels && 'Logout'}
+                <LogOut size={14} /> {showLabels && 'Logout'}
               </button>
-            </>
+            </div>
           ) : (
             <button
-              onClick={() => { setAuthNotice(''); setAuthError(''); setAuthMode('login'); setAuthModalOpen(true); setMobileMenuOpen(false); }}
+              onClick={openSignIn}
               className="btn-primary"
-              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '10px', fontSize: '13px' }}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '9px', fontSize: '13px' }}
               title="Sign In"
             >
-              <LogIn size={15} /> {showLabels && 'Sign In'}
+              <LogIn size={15} /> {showLabels && 'Sign In / Sign Up'}
             </button>
           )}
         </div>
+
+        {/* Navigation Links */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {!isRecruiter ? (
+            <>
+              {renderNavButton(candidateSection === 'overview', () => selectCandidate('overview'), <LayoutDashboard size={18} />, 'Dashboard')}
+              {renderNavButton(candidateSection === 'jobs', () => selectCandidate('jobs'), <Briefcase size={18} />, 'Find Jobs', jobs.length)}
+              {renderNavButton(candidateSection === 'analyzer', () => selectCandidate('analyzer'), <Upload size={18} />, 'Resume Analyzer')}
+              {renderNavButton(candidateSection === 'saved', () => selectCandidate('saved'), <Bookmark size={18} />, 'Saved Jobs', savedCount)}
+            </>
+          ) : (
+            <>
+              {renderNavButton(recruiterSection === 'manage', () => selectRecruiter('manage'), <Briefcase size={18} />, 'Manage Jobs', jobs.length)}
+              {renderNavButton(recruiterSection === 'post', () => selectRecruiter('post'), <PlusCircle size={18} />, 'Post a Job')}
+            </>
+          )}
+        </div>
+
+        {/* Bottom Sidebar Info Card (fills empty space cleanly) */}
+        {showLabels && (
+          <div className="sidebar-tip-box">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 700, marginBottom: '6px' }}>
+              <Sparkles size={14} /> Career Tip
+            </div>
+            <div>
+              Upload your PDF resume in <strong>Resume Analyzer</strong> to unlock instant ATS scoring and ranked job matches.
+            </div>
+          </div>
+        )}
       </aside>
 
       {/* MAIN WORKSPACE AREA */}
@@ -483,9 +553,24 @@ export default function App() {
                 : 'Saved Jobs'}
             </div>
           </div>
-          <span style={{ fontSize: '12px', color: '#475569', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-            <span className="live-dot" /> API Live
-          </span>
+
+          {user ? (
+            <button
+              onClick={handleLogout}
+              className="btn-subtle"
+              style={{ padding: '7px 14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
+            >
+              <LogOut size={14} /> Logout
+            </button>
+          ) : (
+            <button
+              onClick={openSignIn}
+              className="btn-primary"
+              style={{ padding: '8px 16px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
+            >
+              <LogIn size={14} /> Sign In
+            </button>
+          )}
         </header>
 
         <main className="main-content">
@@ -517,15 +602,15 @@ export default function App() {
               </div>
 
               <div className="kpi-grid">
-                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => selectCandidate('jobs')}>
+                <div className="saas-card kpi-card" onClick={() => selectCandidate('jobs')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>OPEN ROLES</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: '#0b192c', marginTop: '6px' }}>{jobs.length}</div>
                 </div>
-                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => selectCandidate('saved')}>
+                <div className="saas-card kpi-card" onClick={() => selectCandidate('saved')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>SAVED JOBS</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: '#0284c7', marginTop: '6px' }}>{savedCount}</div>
                 </div>
-                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => selectCandidate('analyzer')}>
+                <div className="saas-card kpi-card" onClick={() => selectCandidate('analyzer')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>LATEST ATS SCORE</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: analysis ? (analysis.score >= 75 ? '#0284c7' : '#475569') : '#94a3b8', marginTop: '6px' }}>
                     {analysis ? `${analysis.score}/100` : '—'}
@@ -541,11 +626,11 @@ export default function App() {
                     className="btn-subtle"
                     style={{ padding: '6px 12px', fontSize: '12px' }}
                   >
-                    View all
+                    View all ({jobs.length})
                   </button>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {jobs.slice(0, 3).map((job, idx) => renderJobCard(job, idx))}
+                  {jobs.slice(0, 5).map((job, idx) => renderJobCard(job, idx))}
                 </div>
               </div>
             </div>
@@ -672,11 +757,6 @@ export default function App() {
                   </button>
                 </div>
               ))}
-              {jobs.length === 0 && (
-                <div className="saas-card" style={{ padding: '24px', color: '#64748b', textAlign: 'center' }}>
-                  No jobs posted yet. Click <strong>Post a Job</strong> in the menu to publish one.
-                </div>
-              )}
             </div>
           )}
 
@@ -707,11 +787,7 @@ export default function App() {
             <div className="auth-brand-panel">
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-                  <img
-                    src="/logo.png"
-                    alt="GeeksLatest"
-                    style={{ width: '44px', height: '44px', borderRadius: '999px', objectFit: 'cover', background: '#eef2f6', border: '2px solid #7dd3fc' }}
-                  />
+                  <BrandLogo size={44} />
                   <div style={{ lineHeight: 1.1 }}>
                     <div style={{ fontSize: '20px', fontWeight: 800 }}>GeeksLatest</div>
                     <div style={{ fontSize: '9px', letterSpacing: '0.1em', color: '#bae6fd', fontWeight: 700, marginTop: '2px' }}>
