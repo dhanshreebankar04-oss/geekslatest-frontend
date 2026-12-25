@@ -4,7 +4,7 @@ import {
   Upload, Briefcase, FileText, CheckCircle,
   MapPin, Building2, X, Trash2, PlusCircle, UserCheck, ShieldCheck,
   Search, Bookmark, LogIn, LogOut, Zap, Shield, TrendingUp,
-  LayoutDashboard, PanelLeftClose, PanelLeftOpen
+  LayoutDashboard, PanelLeftClose, PanelLeftOpen, Menu
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
@@ -49,6 +49,7 @@ export default function App() {
   const [authError, setAuthError] = useState('');
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [candidateSection, setCandidateSection] = useState<CandidateSection>('overview');
   const [recruiterSection, setRecruiterSection] = useState<RecruiterSection>('manage');
 
@@ -108,6 +109,7 @@ export default function App() {
     localStorage.removeItem('geekslatest_token');
     localStorage.removeItem('geekslatest_user');
     setUser(null);
+    setMobileMenuOpen(false);
   };
 
   const toggleSaveJob = (id: number) => {
@@ -133,7 +135,7 @@ export default function App() {
       setJobs(matchRes.data.matches);
     } catch (err) {
       console.error(err);
-      alert('Error processing PDF. Make sure FastAPI is running on port 8000.');
+      alert('Error processing PDF. Make sure the backend API is running.');
     } finally {
       setLoading(false);
     }
@@ -164,8 +166,19 @@ export default function App() {
     setCoverLetter({ role: `${job.role} @ ${job.company}`, text: res.data.cover_letter });
   };
 
+  const selectCandidate = (section: CandidateSection) => {
+    setCandidateSection(section);
+    setMobileMenuOpen(false);
+  };
+
+  const selectRecruiter = (section: RecruiterSection) => {
+    setRecruiterSection(section);
+    setMobileMenuOpen(false);
+  };
+
   const isRecruiter = user?.role === 'recruiter';
   const savedCount = jobs.filter((job) => savedJobIds.includes(job.id)).length;
+  const showLabels = sidebarOpen || mobileMenuOpen;
 
   const baseList =
     candidateSection === 'saved'
@@ -197,7 +210,7 @@ export default function App() {
         width: '100%',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: sidebarOpen ? 'space-between' : 'center',
+        justifyContent: showLabels ? 'space-between' : 'center',
         gap: '10px',
         padding: '10px 12px',
         borderRadius: '10px',
@@ -209,13 +222,13 @@ export default function App() {
         fontSize: '14px',
         transition: 'all 0.18s ease',
       }}
-      title={!sidebarOpen ? label : undefined}
+      title={!showLabels ? label : undefined}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         {icon}
-        {sidebarOpen && <span>{label}</span>}
+        {showLabels && <span>{label}</span>}
       </span>
-      {sidebarOpen && badge !== undefined && (
+      {showLabels && badge !== undefined && (
         <span style={{
           fontSize: '11px',
           fontWeight: 700,
@@ -235,33 +248,25 @@ export default function App() {
     return (
       <div
         key={job.id}
-        className="saas-card animate-fade-up"
-        style={{
-          padding: '20px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '16px',
-          flexWrap: 'wrap',
-          animationDelay: `${idx * 40}ms`,
-        }}
+        className="saas-card job-card animate-fade-up"
+        style={{ animationDelay: `${idx * 40}ms` }}
       >
         <div>
           <div style={{ color: '#f59e0b', fontSize: '13px', marginBottom: '4px' }}>★★★★★</div>
           <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 700, color: '#0b192c' }}>{job.role}</h3>
-          <div style={{ display: 'flex', gap: '16px', fontSize: '13px', color: '#475569' }}>
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '13px', color: '#475569' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><Building2 size={14} color="#0284c7" /> {job.company}</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><MapPin size={14} color="#0284c7" /> {job.location}</span>
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+        <div className="job-card-actions">
           {job.match_score !== undefined && (
             <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '4px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '12px' }}>
               {job.match_score}% Match
             </span>
           )}
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <div className="job-card-buttons">
             <button
               onClick={() => toggleSaveJob(job.id)}
               title={isSaved ? 'Remove bookmark' : 'Save job'}
@@ -286,7 +291,7 @@ export default function App() {
             </button>
             <button
               onClick={() => alert(`Applied to ${job.role} at ${job.company}!`)}
-              className="btn-primary"
+              className="btn-primary btn-apply"
               style={{ padding: '8px 16px', fontSize: '13px' }}
             >
               Apply
@@ -298,33 +303,25 @@ export default function App() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#eef2f6' }}>
-      {/* COLLAPSIBLE LEFT SIDEBAR */}
-      <aside style={{
-        width: sidebarOpen ? '252px' : '74px',
-        background: '#0b192c',
-        color: '#fff',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '18px 12px',
-        transition: 'width 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-        position: 'sticky',
-        top: 0,
-        height: '100vh',
-        flexShrink: 0,
-        borderRight: '1px solid #162a45',
-      }}>
+    <div className="app-shell">
+      {/* MOBILE OVERLAY */}
+      <div
+        className={`mobile-overlay ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
+      {/* RESPONSIVE SIDEBAR */}
+      <aside className={`sidebar ${sidebarOpen ? '' : 'collapsed'} ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <div>
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: sidebarOpen ? 'space-between' : 'center',
+            justifyContent: showLabels ? 'space-between' : 'center',
             padding: '0 4px 18px',
             borderBottom: '1px solid rgba(255,255,255,0.08)',
             marginBottom: '18px',
           }}>
-            {sidebarOpen && (
+            {showLabels && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <img
                   src="/logo.png"
@@ -342,6 +339,7 @@ export default function App() {
               </div>
             )}
             <button
+              className="desktop-collapse-btn"
               onClick={() => setSidebarOpen((prev) => !prev)}
               style={{
                 background: '#162a45',
@@ -350,59 +348,34 @@ export default function App() {
                 borderRadius: '8px',
                 padding: '6px',
                 cursor: 'pointer',
-                display: 'flex',
               }}
               title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
             >
               {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
             </button>
+            {mobileMenuOpen && (
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                style={{ background: '#162a45', color: '#cbd5e1', border: 'none', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex' }}
+                aria-label="Close menu"
+              >
+                <X size={16} />
+              </button>
+            )}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {!isRecruiter ? (
               <>
-                {renderNavButton(
-                  candidateSection === 'overview',
-                  () => setCandidateSection('overview'),
-                  <LayoutDashboard size={18} />,
-                  'Dashboard'
-                )}
-                {renderNavButton(
-                  candidateSection === 'jobs',
-                  () => setCandidateSection('jobs'),
-                  <Briefcase size={18} />,
-                  'Find Jobs',
-                  jobs.length
-                )}
-                {renderNavButton(
-                  candidateSection === 'analyzer',
-                  () => setCandidateSection('analyzer'),
-                  <Upload size={18} />,
-                  'Resume Analyzer'
-                )}
-                {renderNavButton(
-                  candidateSection === 'saved',
-                  () => setCandidateSection('saved'),
-                  <Bookmark size={18} />,
-                  'Saved Jobs',
-                  savedCount
-                )}
+                {renderNavButton(candidateSection === 'overview', () => selectCandidate('overview'), <LayoutDashboard size={18} />, 'Dashboard')}
+                {renderNavButton(candidateSection === 'jobs', () => selectCandidate('jobs'), <Briefcase size={18} />, 'Find Jobs', jobs.length)}
+                {renderNavButton(candidateSection === 'analyzer', () => selectCandidate('analyzer'), <Upload size={18} />, 'Resume Analyzer')}
+                {renderNavButton(candidateSection === 'saved', () => selectCandidate('saved'), <Bookmark size={18} />, 'Saved Jobs', savedCount)}
               </>
             ) : (
               <>
-                {renderNavButton(
-                  recruiterSection === 'manage',
-                  () => setRecruiterSection('manage'),
-                  <Briefcase size={18} />,
-                  'Manage Jobs',
-                  jobs.length
-                )}
-                {renderNavButton(
-                  recruiterSection === 'post',
-                  () => setRecruiterSection('post'),
-                  <PlusCircle size={18} />,
-                  'Post a Job'
-                )}
+                {renderNavButton(recruiterSection === 'manage', () => selectRecruiter('manage'), <Briefcase size={18} />, 'Manage Jobs', jobs.length)}
+                {renderNavButton(recruiterSection === 'post', () => selectRecruiter('post'), <PlusCircle size={18} />, 'Post a Job')}
               </>
             )}
           </div>
@@ -411,7 +384,7 @@ export default function App() {
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {user ? (
             <>
-              {sidebarOpen && (
+              {showLabels && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', background: '#162a45', borderRadius: '10px', fontSize: '12px' }}>
                   {user.role === 'recruiter' ? <ShieldCheck size={16} color="#38bdf8" /> : <UserCheck size={16} color="#7dd3fc" />}
                   <div style={{ overflow: 'hidden' }}>
@@ -429,17 +402,17 @@ export default function App() {
                 }}
                 title="Logout"
               >
-                <LogOut size={15} /> {sidebarOpen && 'Logout'}
+                <LogOut size={15} /> {showLabels && 'Logout'}
               </button>
             </>
           ) : (
             <button
-              onClick={() => { setAuthMode('login'); setAuthModalOpen(true); }}
+              onClick={() => { setAuthMode('login'); setAuthModalOpen(true); setMobileMenuOpen(false); }}
               className="btn-primary"
               style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '10px', fontSize: '13px' }}
               title="Sign In"
             >
-              <LogIn size={15} /> {sidebarOpen && 'Sign In'}
+              <LogIn size={15} /> {showLabels && 'Sign In'}
             </button>
           )}
         </div>
@@ -447,41 +420,34 @@ export default function App() {
 
       {/* MAIN WORKSPACE AREA */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <header style={{
-          background: 'rgba(255,255,255,0.92)',
-          backdropFilter: 'blur(8px)',
-          borderBottom: '1px solid #dce3ec',
-          padding: '14px 28px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          position: 'sticky',
-          top: 0,
-          zIndex: 20,
-        }}>
-          <div style={{ fontWeight: 700, fontSize: '16px', color: '#0b192c' }}>
-            {isRecruiter
-              ? recruiterSection === 'manage' ? 'Manage Posted Jobs' : 'Post a New Job'
-              : candidateSection === 'overview' ? 'Dashboard Overview'
-              : candidateSection === 'jobs' ? 'Find Jobs'
-              : candidateSection === 'analyzer' ? 'AI Resume Analyzer'
-              : 'Saved Jobs'}
+        <header className="top-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              className="mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
+            <div style={{ fontWeight: 700, fontSize: '16px', color: '#0b192c' }}>
+              {isRecruiter
+                ? recruiterSection === 'manage' ? 'Manage Posted Jobs' : 'Post a New Job'
+                : candidateSection === 'overview' ? 'Dashboard Overview'
+                : candidateSection === 'jobs' ? 'Find Jobs'
+                : candidateSection === 'analyzer' ? 'AI Resume Analyzer'
+                : 'Saved Jobs'}
+            </div>
           </div>
-          <span style={{ fontSize: '12px', color: '#475569', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
+          <span style={{ fontSize: '12px', color: '#475569', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, whiteSpace: 'nowrap' }}>
             <span className="live-dot" /> API Live
           </span>
         </header>
 
-        <main style={{ padding: '24px 28px', maxWidth: '1120px', width: '100%', margin: '0 auto' }}>
+        <main className="main-content">
           {/* CANDIDATE: DASHBOARD OVERVIEW */}
           {!isRecruiter && candidateSection === 'overview' && (
             <div className="animate-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{
-                background: 'linear-gradient(135deg, #0b192c 0%, #0284c7 100%)',
-                color: '#fff', borderRadius: '16px', padding: '26px 28px',
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px',
-                boxShadow: '0 10px 30px rgba(11, 25, 44, 0.16)',
-              }}>
+              <div className="hero-banner">
                 <div>
                   <div style={{ fontSize: '11px', letterSpacing: '0.12em', color: '#bae6fd', fontWeight: 700, marginBottom: '6px' }}>
                     — STAY UPDATED. GET HIRED. —
@@ -494,7 +460,7 @@ export default function App() {
                   </p>
                 </div>
                 <button
-                  onClick={() => setCandidateSection('analyzer')}
+                  onClick={() => selectCandidate('analyzer')}
                   style={{
                     background: '#ffffff', color: '#0b192c', border: 'none', borderRadius: '9px',
                     padding: '10px 18px', fontSize: '13px', fontWeight: 700, cursor: 'pointer',
@@ -505,16 +471,16 @@ export default function App() {
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setCandidateSection('jobs')}>
+              <div className="kpi-grid">
+                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => selectCandidate('jobs')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>OPEN ROLES</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: '#0b192c', marginTop: '6px' }}>{jobs.length}</div>
                 </div>
-                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setCandidateSection('saved')}>
+                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => selectCandidate('saved')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>SAVED JOBS</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: '#0284c7', marginTop: '6px' }}>{savedCount}</div>
                 </div>
-                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setCandidateSection('analyzer')}>
+                <div className="saas-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => selectCandidate('analyzer')}>
                   <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>LATEST ATS SCORE</div>
                   <div style={{ fontSize: '30px', fontWeight: 800, color: analysis ? (analysis.score >= 75 ? '#0284c7' : '#475569') : '#94a3b8', marginTop: '6px' }}>
                     {analysis ? `${analysis.score}/100` : '—'}
@@ -526,7 +492,7 @@ export default function App() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <h2 style={{ margin: 0, fontSize: '18px' }}>Top Job Matches</h2>
                   <button
-                    onClick={() => setCandidateSection('jobs')}
+                    onClick={() => selectCandidate('jobs')}
                     className="btn-subtle"
                     style={{ padding: '6px 12px', fontSize: '12px' }}
                   >
@@ -597,7 +563,7 @@ export default function App() {
 
           {/* CANDIDATE: RESUME ANALYZER */}
           {!isRecruiter && candidateSection === 'analyzer' && (
-            <div className="animate-fade-up" style={{ display: 'grid', gridTemplateColumns: analysis ? '1fr 1.2fr' : '1fr', gap: '20px', maxWidth: analysis ? '100%' : '560px' }}>
+            <div className={`animate-fade-up analyzer-grid ${analysis ? 'has-results' : ''}`}>
               <div className="saas-card" style={{ padding: '26px' }}>
                 <h2 style={{ margin: '0 0 10px', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Upload size={20} color="#0284c7" /> Upload Resume (PDF)
@@ -627,7 +593,7 @@ export default function App() {
                   <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {analysis.suggestions.map((s, idx) => (
                       <li key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#334155' }}>
-                        <CheckCircle size={15} color="#0284c7" /> {s}
+                        <CheckCircle size={15} color="#0284c7" style={{ flexShrink: 0 }} /> {s}
                       </li>
                     ))}
                   </ul>
@@ -649,10 +615,10 @@ export default function App() {
           {isRecruiter && recruiterSection === 'manage' && (
             <div className="animate-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {jobs.map((job) => (
-                <div key={job.id} className="saas-card" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={job.id} className="saas-card job-card">
                   <div>
                     <h3 style={{ margin: '0 0 4px', fontSize: '16px', color: '#0b192c' }}>{job.role}</h3>
-                    <div style={{ display: 'flex', gap: '12px', fontSize: '13px', color: '#64748b' }}>
+                    <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: '13px', color: '#64748b' }}>
                       <span>{job.company}</span>
                       <span>•</span>
                       <span>{job.location}</span>
@@ -668,7 +634,7 @@ export default function App() {
               ))}
               {jobs.length === 0 && (
                 <div className="saas-card" style={{ padding: '24px', color: '#64748b', textAlign: 'center' }}>
-                  No jobs posted yet. Click <strong>Post a Job</strong> in the sidebar to publish one.
+                  No jobs posted yet. Click <strong>Post a Job</strong> in the menu to publish one.
                 </div>
               )}
             </div>
@@ -676,7 +642,7 @@ export default function App() {
 
           {/* RECRUITER: POST A JOB */}
           {isRecruiter && recruiterSection === 'post' && (
-            <form onSubmit={handleAddJob} className="saas-card animate-fade-up" style={{ padding: '26px', maxWidth: '520px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <form onSubmit={handleAddJob} className="saas-card animate-fade-up" style={{ padding: '26px', maxWidth: '520px', width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <h2 style={{ margin: '0 0 4px', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <PlusCircle size={20} color="#0284c7" /> Post a New Job
               </h2>
@@ -696,9 +662,9 @@ export default function App() {
 
       {/* SPLIT LOGIN / SIGNUP MODAL */}
       {authModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(11, 25, 44, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 50 }}>
-          <div className="animate-modal" style={{ background: '#fff', borderRadius: '18px', maxWidth: '820px', width: '100%', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1.15fr', boxShadow: '0 24px 60px rgba(11, 25, 44, 0.28)' }}>
-            <div style={{ background: 'linear-gradient(155deg, #0b192c 0%, #0284c7 100%)', color: '#fff', padding: '36px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(11, 25, 44, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 50 }}>
+          <div className="animate-modal auth-modal-card">
+            <div className="auth-brand-panel">
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
                   <img
@@ -727,7 +693,7 @@ export default function App() {
               </div>
             </div>
 
-            <form onSubmit={handleAuthSubmit} style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleAuthSubmit} style={{ padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ margin: 0, fontSize: '20px', color: '#0b192c' }}>{authMode === 'login' ? 'Sign In' : 'Create Account'}</h3>
                 <button type="button" onClick={() => setAuthModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}><X size={20} /></button>
@@ -777,14 +743,14 @@ export default function App() {
 
       {/* AI Cover Letter Modal */}
       {coverLetter && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(11, 25, 44, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 50 }}>
-          <div className="animate-modal" style={{ background: '#fff', padding: '24px', borderRadius: '14px', maxWidth: '550px', width: '100%', boxShadow: '0 24px 60px rgba(11,25,44,0.28)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, color: '#0b192c' }}>AI Cover Letter — {coverLetter.role}</h3>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(11, 25, 44, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 50 }}>
+          <div className="animate-modal" style={{ background: '#fff', padding: '22px', borderRadius: '14px', maxWidth: '550px', width: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 24px 60px rgba(11,25,44,0.28)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px' }}>
+              <h3 style={{ margin: 0, fontSize: '17px', color: '#0b192c' }}>AI Cover Letter — {coverLetter.role}</h3>
               <button onClick={() => setCoverLetter(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}><X size={20} /></button>
             </div>
             <textarea rows={10} value={coverLetter.text} onChange={(e) => setCoverLetter({ ...coverLetter, text: e.target.value })} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }} />
-            <button onClick={() => { navigator.clipboard.writeText(coverLetter.text); alert('Copied to clipboard!'); }} className="btn-primary" style={{ marginTop: '12px', padding: '10px 16px', fontSize: '14px' }}>
+            <button onClick={() => { navigator.clipboard.writeText(coverLetter.text); alert('Copied to clipboard!'); }} className="btn-primary" style={{ marginTop: '12px', padding: '10px 16px', fontSize: '14px', width: '100%' }}>
               Copy Cover Letter
             </button>
           </div>
