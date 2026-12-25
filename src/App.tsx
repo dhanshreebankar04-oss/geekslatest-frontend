@@ -822,9 +822,58 @@ export default function App() {
               <p style={{ fontSize: '14.5px', color: '#334155', lineHeight: 1.65 }}>
                 GeeksLatest is an AI-powered job portal designed for freshers, graduates, and experienced professionals. Browse verified opportunities across <strong>IT Jobs</strong>, <strong>Govt Jobs</strong>, <strong>Bank Jobs</strong>, and <strong>Internships</strong>—filtered effortlessly by your <strong>Batch</strong>, <strong>Degree</strong>, and <strong>Location</strong>.
               </p>
-              <p style={{ fontSize: '14.5px', color: '#334155', lineHeight: 1.65, marginBottom: 0 }}>
+              <p style={{ fontSize: '14.5px', color: '#334155', lineHeight: 1.65 }}>
                 Sign in to unlock the <strong>AI Resume Analyzer</strong> for instant ATS scoring, personalized role match percentages, and one-click AI cover letters tailored to every listing.
               </p>
+
+              {/* Community & Social Links */}
+              <div style={{ marginTop: '22px', paddingTop: '18px', borderTop: '1px solid #e2e8f0' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#0b192c', marginBottom: '12px' }}>
+                  Join Our Community for Daily Job Alerts
+                </div>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                  <a
+                    href="https://whatsapp.com/channel/0029VbACU232Jl8Cqwusq106"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 18px',
+                      borderRadius: '9px',
+                      background: '#16a34a',
+                      color: '#ffffff',
+                      textDecoration: 'none',
+                      fontWeight: 700,
+                      fontSize: '13.5px',
+                      boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
+                    }}
+                  >
+                    Join WhatsApp Channel
+                  </a>
+                  <a
+                    href="https://www.instagram.com/geekslatest.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 18px',
+                      borderRadius: '9px',
+                      background: 'linear-gradient(135deg, #f58529, #dd2a7b, #8134af)',
+                      color: '#ffffff',
+                      textDecoration: 'none',
+                      fontWeight: 700,
+                      fontSize: '13.5px',
+                      boxShadow: '0 4px 12px rgba(221, 42, 123, 0.25)',
+                    }}
+                  >
+                    Follow @geekslatest.in on Instagram
+                  </a>
+                </div>
+              </div>
             </div>
           )}
 
