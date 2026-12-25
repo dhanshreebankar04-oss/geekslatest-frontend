@@ -34,6 +34,15 @@ interface AuthUser {
 type CandidateSection = 'overview' | 'jobs' | 'analyzer' | 'saved';
 type RecruiterSection = 'manage' | 'post';
 
+const DUMMY_JOBS: JobMatch[] = [
+  { id: 101, company: 'Infosys', role: 'Python Backend Developer', location: 'Indore', match_score: 92 },
+  { id: 102, company: 'GammaEdge Technologies', role: 'Python AI Fresher', location: 'Indore', match_score: 88 },
+  { id: 103, company: 'TCS Digital', role: 'FastAPI & PostgreSQL Engineer', location: 'Remote', match_score: 84 },
+  { id: 104, company: 'Impetus Technologies', role: 'Generative AI Intern', location: 'Indore', match_score: 81 },
+  { id: 105, company: 'Zoho', role: 'Full Stack Developer (React + Python)', location: 'Remote', match_score: 79 },
+  { id: 106, company: 'Yash Technologies', role: 'Junior Software Engineer', location: 'Indore', match_score: 76 },
+];
+
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => {
     try {
@@ -47,13 +56,14 @@ export default function App() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [authForm, setAuthForm] = useState({ name: '', email: '', password: '', role: 'candidate' as 'candidate' | 'recruiter' });
   const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [candidateSection, setCandidateSection] = useState<CandidateSection>('overview');
   const [recruiterSection, setRecruiterSection] = useState<RecruiterSection>('manage');
 
-  const [jobs, setJobs] = useState<JobMatch[]>([]);
+  const [jobs, setJobs] = useState<JobMatch[]>(DUMMY_JOBS);
   const [savedJobIds, setSavedJobIds] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('geekslatest_saved_jobs');
@@ -72,9 +82,14 @@ export default function App() {
   const fetchJobs = async () => {
     try {
       const res = await axios.get(`${API_URL}/jobs/`);
-      setJobs(res.data);
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        setJobs(res.data);
+      } else {
+        setJobs(DUMMY_JOBS);
+      }
     } catch (err) {
-      console.error('Failed to load jobs', err);
+      console.warn('Backend unavailable, showing showcase jobs.', err);
+      setJobs(DUMMY_JOBS);
     }
   };
 
@@ -85,6 +100,18 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('geekslatest_saved_jobs', JSON.stringify(savedJobIds));
   }, [savedJobIds]);
+
+  const requireAuth = (actionMessage: string): boolean => {
+    if (!user) {
+      setAuthError('');
+      setAuthNotice(actionMessage);
+      setAuthMode('login');
+      setAuthModalOpen(true);
+      setMobileMenuOpen(false);
+      return false;
+    }
+    return true;
+  };
 
   const handleAuthSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -99,6 +126,7 @@ export default function App() {
       localStorage.setItem('geekslatest_user', JSON.stringify(res.data.user));
       setUser(res.data.user);
       setAuthModalOpen(false);
+      setAuthNotice('');
       setAuthForm({ name: '', email: '', password: '', role: 'candidate' });
     } catch (err: any) {
       setAuthError(err?.response?.data?.detail || 'Authentication failed. Check backend.');
@@ -118,7 +146,18 @@ export default function App() {
     );
   };
 
+  const handleApplyJob = (job: JobMatch) => {
+    if (!requireAuth(`Please sign in or create an account to apply for ${job.role} at ${job.company}.`)) {
+      return;
+    }
+    alert(`Applied to ${job.role} at ${job.company}!`);
+  };
+
   const handleResumeUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    if (!requireAuth('Please sign in or create an account to analyze your resume PDF.')) {
+      e.target.value = '';
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -162,11 +201,17 @@ export default function App() {
   };
 
   const handleGenerateCoverLetter = async (job: JobMatch) => {
+    if (!requireAuth(`Please sign in or create an account to generate an AI cover letter for ${job.role}.`)) {
+      return;
+    }
     const res = await axios.post(`${API_URL}/ai/cover-letter/${job.id}`);
     setCoverLetter({ role: `${job.role} @ ${job.company}`, text: res.data.cover_letter });
   };
 
   const selectCandidate = (section: CandidateSection) => {
+    if (section === 'analyzer' && !requireAuth('Please sign in or create an account to access the AI Resume Analyzer.')) {
+      return;
+    }
     setCandidateSection(section);
     setMobileMenuOpen(false);
   };
@@ -290,7 +335,7 @@ export default function App() {
               <FileText size={14} /> AI Cover Letter
             </button>
             <button
-              onClick={() => alert(`Applied to ${job.role} at ${job.company}!`)}
+              onClick={() => handleApplyJob(job)}
               className="btn-primary btn-apply"
               style={{ padding: '8px 16px', fontSize: '13px' }}
             >
@@ -407,7 +452,7 @@ export default function App() {
             </>
           ) : (
             <button
-              onClick={() => { setAuthMode('login'); setAuthModalOpen(true); setMobileMenuOpen(false); }}
+              onClick={() => { setAuthNotice(''); setAuthError(''); setAuthMode('login'); setAuthModalOpen(true); setMobileMenuOpen(false); }}
               className="btn-primary"
               style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '10px', fontSize: '13px' }}
               title="Sign In"
@@ -501,11 +546,6 @@ export default function App() {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {jobs.slice(0, 3).map((job, idx) => renderJobCard(job, idx))}
-                  {jobs.length === 0 && (
-                    <div className="saas-card" style={{ padding: '24px', color: '#64748b', textAlign: 'center' }}>
-                      No jobs posted yet. Sign in as a Recruiter to add jobs.
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -696,8 +736,14 @@ export default function App() {
             <form onSubmit={handleAuthSubmit} style={{ padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ margin: 0, fontSize: '20px', color: '#0b192c' }}>{authMode === 'login' ? 'Sign In' : 'Create Account'}</h3>
-                <button type="button" onClick={() => setAuthModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}><X size={20} /></button>
+                <button type="button" onClick={() => { setAuthModalOpen(false); setAuthNotice(''); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}><X size={20} /></button>
               </div>
+
+              {authNotice && (
+                <div style={{ background: '#e0f2fe', color: '#0369a1', border: '1px solid #7dd3fc', padding: '9px 12px', borderRadius: '8px', fontSize: '13px', fontWeight: 500 }}>
+                  {authNotice}
+                </div>
+              )}
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#eef2f6', padding: '4px', borderRadius: '10px' }}>
                 <button type="button" onClick={() => { setAuthMode('login'); setAuthError(''); }} style={{ padding: '8px', borderRadius: '7px', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '13px', background: authMode === 'login' ? '#fff' : 'transparent', color: authMode === 'login' ? '#0b192c' : '#64748b', boxShadow: authMode === 'login' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}>Sign In</button>
